@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
@@ -15,6 +15,7 @@ export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   email = 'test@example.com';
   password = '';
@@ -34,16 +35,17 @@ export class LoginComponent {
       next: (res) => {
         this.isLoading = false;
         if (res.success) {
-          // Если Guard перенаправил на логин (например, с /checkout), возвращаем пользователя туда
           const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/cabinet';
           this.router.navigateByUrl(returnUrl);
         } else {
           this.errorMessage = res.error || 'Ошибка входа';
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
         this.errorMessage = typeof err === 'string' ? err : 'Неверный логин или пароль';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -51,5 +53,6 @@ export class LoginComponent {
   fillDemo(): void {
     this.email = 'test@example.com';
     this.password = '123456';
+    this.cdr.markForCheck();
   }
 }

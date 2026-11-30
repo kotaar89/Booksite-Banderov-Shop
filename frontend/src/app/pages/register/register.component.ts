@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
@@ -15,6 +15,7 @@ export class RegisterComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   name = '';
   email = '';
@@ -60,10 +61,12 @@ export class RegisterComponent {
         } else {
           this.errorMessage = res.error || 'Ошибка регистрации';
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
         this.errorMessage = typeof err === 'string' ? err : 'Ошибка при регистрации';
+        this.cdr.markForCheck();
       }
     });
   }
